@@ -40,7 +40,7 @@ O **algoritmo Minimax** foi implementado para a tomada de decisões da IA:
 1. Clone este repositório:
 
    ```bash
-   git clone https://github.com/JhenniferK/chat-noir.git
+   git clone https://github.com/jhenniferknc/chat-noir.git
    cd chat-noir
    ```
 2. Instale as dependências:
