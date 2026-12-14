@@ -13,27 +13,47 @@ O Chat Noir é um jogo de tabuleiro em que:
 
 ## Algoritmo Minimax
 
-O **algoritmo Minimax** foi implementado para a tomada de decisões da IA:
+O **algoritmo Minimax** com **poda alfa-beta** é usado para a tomada de decisões do gato:
 
-* A cada jogada, o algoritmo simula possíveis cenários futuros, atribuindo valores de utilidade para estados do jogo.
-* A função de avaliação considera:
+* **Maximizador:** o gato, que escolhe entre as até 6 casas vizinhas.
+* **Minimizador:** o jogador. Como testar as 121 casas seria caro demais, o Minimax considera só os *gargalos*: casas por onde passa a maior parte dos caminhos mínimos do gato até a borda, além das vizinhas do gato.
+* **Aprofundamento iterativo:** a busca roda com profundidade 2, 4, 6... até acabar o tempo de pensamento, e usa o resultado da última profundidade completa.
 
-  * Distância até a borda do tabuleiro.
-  * Bloqueios próximos ao gato.
-* O Minimax foi otimizado com **poda alfa-beta**, reduzindo o número de nós explorados.
+### Função de avaliação
 
-### Estrutura básica do algoritmo:
+* **Distância até a borda** calculada por BFS, respeitando as cercas (e não em linha reta).
+* **Distância de fuga garantida:** `fuga(c) = 1 + segundo menor fuga(vizinho)`. Como o jogador fecha uma saída por rodada, o gato precisa de **duas** boas opções; se esse valor é finito, o gato escapa mesmo que o jogador sempre bloqueie a melhor saída.
+* Número de vizinhos livres e de saídas que reduzem a distância.
 
-1. Verifica se o estado atual é terminal (gato preso ou gato escapou).
+### Estrutura básica do algoritmo
+
+1. Verifica se o estado é terminal (gato na borda ou gato sem caminho até a borda).
 2. Avalia o estado do tabuleiro.
-3. Alterna entre os papéis de **maximizador (IA)** e **minimizador (jogador)**.
-4. Retorna o movimento que maximiza a chance de vitória da IA.
+3. Alterna entre os papéis de **maximizador (gato)** e **minimizador (jogador)**.
+4. Retorna o movimento que maximiza a chance de fuga do gato.
+
+## Níveis de dificuldade
+
+| Nível   | Cercas iniciais | IA do gato |
+|---------|-----------------|------------|
+| Fácil   | 14–18 | Segue o caminho mais curto, mas às vezes se distrai |
+| Médio   | 10–13 | Heurística de fuga garantida (1 jogada à frente) |
+| Difícil | 8–10  | Minimax α-β, até 4 plies, 1,2 s para pensar |
+| Insano  | 6–8   | Minimax α-β, até 6 plies, 2,5 s para pensar |
+
+## Interface
+
+* Tela inicial com escolha de dificuldade e estatísticas (vitórias, derrotas e recorde de menos cercas), salvas em `~/.chat_noir_stats.json`.
+* Gato animado: pula entre as casas, balança o rabo, pisca, segue o mouse com os olhos e mostra um balão enquanto "pensa".
+* Cercas com animação de entrada, partículas, prévia ao passar o mouse, confetes na vitória e tremor de tela na derrota.
+* Efeitos sonoros gerados pelo próprio código, sem arquivos externos.
+* O rodapé mostra os dados da busca: profundidade atingida, nós visitados e tempo.
 
 ## Tecnologias utilizadas
 
 * **Python 3**
 * **Pygame** → interface gráfica e desenho do tabuleiro
-* **Minimax com poda alfa-beta** → decisão da IA
+* **Minimax com poda alfa-beta** e aprofundamento iterativo → decisão da IA
 
 ## Como executar
 
@@ -54,11 +74,19 @@ O **algoritmo Minimax** foi implementado para a tomada de decisões da IA:
    python ChatNoir.py
    ```
 
-## Exemplo de uso
+## Controles
 
-* O jogador clica em um **hexágono vazio** para colocar uma cerca.
-* A IA calcula a melhor jogada usando o **Minimax**.
-* O jogo prossegue até que o **gato escape** ou seja **preso**.
+| Ação | Comando |
+|------|---------|
+| Colocar cerca | Clique em um hexágono vazio |
+| Mostrar a rota de fuga e as casas vizinhas do gato (dica) | `H` |
+| Desfazer jogada (só Fácil e Médio) | `Z` |
+| Reiniciar partida | `R` |
+| Ligar/desligar som | `M` |
+| Escolher dificuldade no menu | `1` a `4` |
+| Voltar ao menu / sair | `Esc` |
+
+O jogo termina quando o **gato alcança a borda** (as casas azuis), e aí ele foge, ou quando fica **encurralado**, sem nenhum caminho até a borda.
 
 ## Objetivo acadêmico
 
